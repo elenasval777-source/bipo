@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,7 +19,9 @@ jobs:
           channel: stable
       - name: Unpack project
         run: |
-          unzip -q project.zip
+          ZIP=$(git log --diff-filter=AM --name-only --pretty=format: -- '*.zip' | grep -v '^$' | head -1)
+          echo "Using: $ZIP"
+          unzip -q "$ZIP"
           cd bipo_test
           rm -rf android ios web
           flutter create --platforms=android --org kz.torghai --project-name bipo_test .
